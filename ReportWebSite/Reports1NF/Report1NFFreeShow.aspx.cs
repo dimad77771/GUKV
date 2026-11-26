@@ -18,6 +18,8 @@ using Syncfusion.XlsIO;
 using DevExpress.Compression;
 
 
+// Desktop and mobile versions of the same report. Keep selection, access and application rules in sync
+// with Reports1NF/Report1NFFreeShowMobile.aspx.cs and Reports1NF/Web.config.
 public partial class Reports1NF_Report1NFFreeShow : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)

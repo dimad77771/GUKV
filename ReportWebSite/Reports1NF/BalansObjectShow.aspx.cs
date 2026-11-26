@@ -9,6 +9,8 @@ using System.Web.UI.WebControls;
 using DevExpress.Web;
 using Syncfusion.XlsIO;
 
+// Desktop and mobile versions of the same report. Keep selection, access and disclosure rules in sync
+// with Reports1NF/BalansObjectShowMobile.aspx.cs and Reports1NF/Web.config.
 public partial class Reports1NF_BalansObjectShow : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)

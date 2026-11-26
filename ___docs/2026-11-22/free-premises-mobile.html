@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вільні приміщення — мобільний макет</title>
+<style>
+:root{--blue:#0b5cad;--blue-d:#08467f;--bg:#f2f4f7;--card:#fff;--text:#1d2533;--muted:#667085;--line:#e4e7ec;--green:#0f8a4b;--amber:#b25e09;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;background:#d0d5dd;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text)}
+.phone{max-width:420px;min-height:100vh;margin:0 auto;background:var(--bg);position:relative;overflow:hidden}
+header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:10px 12px 12px}
+.bar{display:flex;align-items:center;gap:8px}
+.bar h1{flex:1;font-size:17px;margin:0;font-weight:600}
+.ibtn{background:none;border:0;color:inherit;min-width:44px;min-height:44px;font-size:20px;border-radius:8px;cursor:pointer}
+.ibtn:active{background:rgba(255,255,255,.15)}
+.search{display:flex;gap:8px;margin-top:8px}
+.search input{flex:1;height:44px;border:0;border-radius:10px;padding:0 12px;font-size:16px}
+.fbtn{height:44px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:var(--blue);font-weight:600;font-size:15px;position:relative}
+.fbtn b{position:absolute;top:-6px;right:-6px;background:#d92d20;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px}
+.summary{padding:10px 14px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between}
+.list{padding:0 10px 16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:var(--r);padding:12px 14px;box-shadow:0 1px 2px rgba(16,24,40,.08);cursor:pointer}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.addr{font-weight:600;font-size:16px}
+.area{white-space:nowrap;font-weight:700;color:var(--blue-d);font-size:16px}
+.area small{font-weight:400;color:var(--muted);font-size:12px}
+.meta{color:var(--muted);font-size:13px;margin-top:2px}
+.status{display:inline-block;margin-top:8px;font-size:12px;padding:3px 8px;border-radius:20px;background:#e7f6ee;color:var(--green)}
+.status.prep{background:#fef3e2;color:var(--amber)}
+.holder{margin-top:6px;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts button,.acts a{flex:1;min-height:40px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:13px;color:var(--text);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px}
+.acts .primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.more{margin:4px 10px 24px;width:calc(100% - 20px);height:48px;border:1px solid var(--blue);color:var(--blue);background:#fff;border-radius:10px;font-size:15px;font-weight:600}
+/* detail */
+.detail,.shade,.sheet{position:fixed;left:0;right:0;margin:0 auto;max-width:420px}
+.detail{top:0;bottom:0;background:var(--bg);z-index:10;overflow-y:auto;display:none}
+.detail.open{display:block}
+.sec{background:#fff;margin:10px;border-radius:var(--r);padding:4px 14px}
+.sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:10px 0 4px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:0}
+.row span:first-child{color:var(--muted);flex:0 0 45%}
+.row span:last-child{text-align:right;word-break:break-word}
+.sticky{position:sticky;bottom:0;padding:10px;background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:8px}
+.sticky button,.sticky a{flex:1;height:48px;border-radius:10px;border:1px solid var(--blue);background:#fff;color:var(--blue);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.sticky .primary{background:var(--blue);color:#fff}
+/* filter sheet */
+.shade{top:0;bottom:0;background:rgba(0,0,0,.4);z-index:20;display:none}
+.shade.open{display:block}
+.sheet{bottom:0;background:#fff;border-radius:16px 16px 0 0;z-index:21;max-height:85%;overflow-y:auto;transform:translateY(100%);transition:transform .2s;padding:8px 16px 0}
+.sheet.open{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 10px}
+.sheet h2{font-size:18px;margin:0 0 8px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+select,.sheet input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:#fff}
+.two{display:flex;gap:8px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--text);font-size:15px;margin:8px 0 0}
+.chk input{width:22px;height:22px}
+.empty{text-align:center;color:var(--muted);padding:40px 20px}
+.note{font-size:12px;color:var(--muted);text-align:center;padding:0 16px 16px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="bar">
+      <h1>Вільні приміщення</h1>
+      <button class="ibtn" title="Меню: користувач, вихід" aria-label="Меню">☰</button>
+    </div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Вулиця, балансоутримувач, ЄДРПОУ…" aria-label="Пошук">
+      <button class="fbtn" id="openF">Фільтри<b id="fcount" hidden></b></button>
+    </div>
+  </header>
+
+  <div class="summary"><span id="cnt"></span><span id="sum"></span></div>
+  <div class="list" id="list"></div>
+  <button class="more" id="more">Показати ще 25</button>
+  <p class="note">Демо-макет. Дані — кілька рядків із системи для прикладу. Порожні поля в реальній формі заповнюються з БД.</p>
+
+  <!-- картка об'єкта -->
+  <section class="detail" id="detail" aria-label="Картка об'єкта"></section>
+
+  <!-- фільтри -->
+  <div class="shade" id="shade"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-label="Фільтри">
+    <div class="grab"></div>
+    <h2>Фільтри</h2>
+    <label>Загальна площа, м²</label>
+    <div class="two"><input id="fMin" type="number" inputmode="decimal" placeholder="від"><input id="fMax" type="number" inputmode="decimal" placeholder="до"></div>
+    <label for="fDist">Район</label>
+    <select id="fDist"><option value="">Усі райони</option></select>
+    <label for="fStreet">Вулиця</label>
+    <input id="fStreet" list="streets" placeholder="Почніть вводити назву" autocomplete="off">
+    <datalist id="streets"></datalist>
+    <div class="sticky">
+      <button id="resetF">Скинути</button>
+      <button class="primary" id="applyF">Показати</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const H = 'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО ';
+const DATA = [
+ {id:8049,dist:'Печерський',street:'Підвисоцького професора',house:'4-А літ.А',holder:H+'"КИЇВСЬКА МІСЬКА КЛІНІЧНА ЛІКАРНЯ №12"',edrpou:'25680639',photo:true,status:'Розміщено оголошення в ЕТС (для 1 типу)',list:1,descr:'1 поверх',total:4.00,useful:4.00,tech:'Задовільний',use:'Розміщення банкоматів, платіжних терміналів',type:'Нерухоме майно',monument:'',auction:'LLE001-UA-20261001-55132'},
+ {id:7980,dist:'Святошинський',street:'Котельникова Михайла',house:'95 літ.Д',holder:H+'КИЇВСЬКА МІСЬКА КЛІНІЧНА ЛІКАРНЯ № 7',edrpou:'05494840',photo:true,status:'Розміщено оголошення в ЕТС (для 1 типу)',list:1,descr:'Цокольний поверх 7-ми поверхової будівлі основного корпусу',total:55.50,useful:55.50,type:'Нерухоме майно'},
+ {id:7981,dist:'Шевченківський',street:'Різька',house:'1 літ.Г',holder:H+'КИЇВСЬКА МІСЬКА КЛІНІЧНА ЛІКАРНЯ № 7',edrpou:'05494840',photo:true,status:'Розміщено оголошення в ЕТС (для 1 типу)',list:1,descr:'Частина даху та технічний поверх лікувального корпусу',total:10.00,useful:10.00,type:'Нерухоме майно'},
+ {id:8012,dist:'Святошинський',street:'Станція метро "Академмістечко"',house:'б/н',holder:'КОМУНАЛЬНЕ ПІДПРИЄМСТВО "КИЇВСЬКИЙ МЕТРОПОЛІТЕН"',edrpou:'03328913',photo:true,status:'Розміщено оголошення в ЕТС (для 1 типу)',list:1,descr:'Нежитлове приміщення',total:10.51,useful:10.51,type:'Нерухоме майно'},
+ {id:8228,dist:'Печерський',street:'Басейна — Велика Васильківська — пл. Бессарабська',house:'б/н літ.А',holder:'КП "ШЛЯХОВО-ЕКСПЛУАТАЦІЙНЕ УПРАВЛІННЯ ПО РЕМОНТУ ТА УТРИМАННЮ АВТОМОБІЛЬНИХ ШЛЯХІВ ТА СПОРУД НА НИХ ПЕЧЕРСЬКОГО РАЙОНУ"',edrpou:'03359115',photo:false,status:'Розміщено оголошення в ЕТС (для 1 типу)',list:1,descr:'Частина підземного пішохідного переходу',total:38.80,useful:38.80,type:'Нерухоме майно'},
+ {id:8096,dist:'Шевченківський',street:'Дегтярівська',house:'5 літ.А',holder:'ДЕПАРТАМЕНТ КУЛЬТУРИ ВИКОНАВЧОГО ОРГАНУ КИЇВСЬКОЇ МІСЬКОЇ РАДИ (КМДА)',edrpou:'02231933',photo:false,status:'Підготовчі процеси',list:1,descr:'Нежитловий будинок',total:6.00,useful:6.00,tech:'Потребує поточного ремонту',use:'Розміщення кафе (без здійснення продажу підакцизної групи)',type:'Нерухоме майно',monument:'ТАК',canApply:true},
+];
+const $ = id => document.getElementById(id);
+const num = v => v==null ? '—' : v.toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = s => String(s ?? '').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const v = s => s ? esc(s) : '—';
+const F = {};
+const PAGE = 25; let limit = PAGE;
+
+[...new Set(DATA.map(d=>d.dist))].sort().forEach(d=>$('fDist').add(new Option(d,d)));
+[...new Set(DATA.map(d=>d.street))].sort().forEach(s=>$('streets').append(new Option(s)));
+
+function filtered(){
+  const q = $('q').value.trim().toLowerCase();
+  return DATA.filter(d =>
+    (!q || [d.street,d.holder,d.edrpou,d.id].join(' ').toLowerCase().includes(q)) &&
+    (!F.min || d.total>=F.min) && (!F.max || d.total<=F.max) &&
+    (!F.dist || d.dist===F.dist) && (!F.street || d.street.toLowerCase().includes(F.street)));
+}
+function actions(d, inDetail){
+  return `<button data-act="photo" ${d.photo?'':'disabled'}>📷 Фото</button>
+          ${inDetail ? '' : '<button data-act="details">Деталі →</button>'}
+          ${d.canApply ? '<button class="primary" data-act="apply">Подати заявку</button>'
+            : d.auction ? `<a href="https://prozorro.sale/auction/${esc(d.auction)}" target="_blank" rel="noopener">Аукціон ↗</a>` : ''}`;
+}
+function render(){
+  const rows = filtered(), shown = rows.slice(0, limit);
+  $('cnt').textContent = `Показано ${shown.length} з ${rows.length}`;
+  $('sum').textContent = `Σ ${num(rows.reduce((a,d)=>a+d.total,0))} м²`;
+  $('more').hidden = rows.length <= limit;
+  $('more').textContent = `Показати ще ${Math.min(PAGE, rows.length - limit)}`;
+  $('list').innerHTML = rows.length ? shown.map(d=>`
+    <article class="card" data-id="${d.id}">
+      <div class="top"><div><div class="addr">${esc(d.street)}, ${esc(d.house)}</div>
+        <div class="meta">${esc(d.dist)} р-н · № ${d.id} · ${esc(d.descr)}</div></div>
+        <div class="area">${num(d.total)}<small> м²</small></div></div>
+      <span class="status ${d.status.startsWith('Підготов')?'prep':''}">${esc(d.status)}</span>
+      <div class="holder">${esc(d.holder)}</div>
+      <div class="acts">${actions(d)}</div>
+    </article>`).join('') : '<div class="empty">Нічого не знайдено.<br>Змініть пошук або фільтри.</div>';
+  const n = (F.min || F.max ? 1 : 0) + (F.dist ? 1 : 0) + (F.street ? 1 : 0);
+  $('fcount').hidden = !n; $('fcount').textContent = n;
+}
+function openDetail(d){
+  const r = (k,val) => `<div class="row"><span>${k}</span><span>${val}</span></div>`;
+  $('detail').innerHTML = `
+    <header><div class="bar"><button class="ibtn" id="back" aria-label="Назад">←</button><h1>Об’єкт № ${d.id}</h1></div></header>
+    <div class="sec"><h3>Адреса</h3>${r('Район',esc(d.dist))}${r('Вулиця',esc(d.street))}${r('Будинок',esc(d.house))}</div>
+    <div class="sec"><h3>Приміщення</h3>${r('Характеристика',v(d.descr))}${r('Загальна площа',num(d.total)+' м²')}${r('Корисна площа',num(d.useful)+' м²')}${r('Технічний стан',v(d.tech))}${r('Можливе використання',v(d.use))}${r('Тип об’єкта',v(d.type))}${r('Пам’ятка культурної спадщини',v(d.monument))}</div>
+    <div class="sec"><h3>Комунікації</h3>${r('Водопостачання',v(d.water))}${r('Теплопостачання',v(d.heat))}${r('Потужність електромережі',v(d.power))}${r('Газопостачання',v(d.gas))}</div>
+    <div class="sec"><h3>Передача в оренду</h3>${r('Стан процесу',esc(d.status))}${r('Включено до переліку №',d.list)}${r('Код у ЕТС Прозорро',v(d.auction))}${r('Особа для ознайомлення',v(d.contact))}</div>
+    <div class="sec"><h3>Балансоутримувач</h3>${r('Назва',esc(d.holder))}${r('Код ЄДРПОУ',esc(d.edrpou))}${r('Орендодавець','Департамент комунальної власності м. Києва')}</div>
+    <div class="sticky">${actions(d, true)}</div>`;
+  $('detail').classList.add('open'); $('detail').scrollTop = 0;
+  $('back').onclick = () => $('detail').classList.remove('open');
+}
+const sheet = o => { $('sheet').classList.toggle('open',o); $('shade').classList.toggle('open',o); };
+
+$('q').oninput = () => { limit = PAGE; render(); };
+$('openF').onclick = () => sheet(true);
+$('shade').onclick = () => sheet(false);
+$('applyF').onclick = () => { Object.assign(F,{min:+$('fMin').value||0,max:+$('fMax').value||0,dist:$('fDist').value,street:$('fStreet').value.trim().toLowerCase()}); limit = PAGE; sheet(false); render(); };
+$('resetF').onclick = () => { $('sheet').querySelectorAll('select,input').forEach(e=>e.type==='checkbox'?e.checked=false:e.value=''); for(const k in F) delete F[k]; };
+// У реальній формі — SettingsPager EndlessPagingMode="OnClick" (DevExpress), PageSize=25
+$('more').onclick = () => { limit += PAGE; render(); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b) { e.stopPropagation();
+    if (b.dataset.act==='details') { openDetail(DATA.find(d=>d.id==b.closest('.card').dataset.id)); return; }
+    const t={photo:'Відкриється галерея фото (ASPxFileManager → повноекранний перегляд)',apply:'Відкриється форма заявки'}[b.dataset.act]; if(t) alert(t); return; }
+  if (e.target.closest('a')) return;
+  const c = e.target.closest('.card'); if (c) openDetail(DATA.find(d=>d.id==c.dataset.id));
+}, true);
+render();
+</script>
+</body>
+</html>

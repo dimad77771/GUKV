@@ -7,6 +7,14 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" Runat="Server">
 
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script type="text/javascript">
+    if (!window.matchMedia("(min-width: 768px)").matches) {
+        var mobileUrl = <%= System.Web.HttpUtility.JavaScriptStringEncode(ResolveUrl("~/Reports1NF/BalansObjectShowMobile.aspx"), true) %>;
+        window.location.replace(mobileUrl + window.location.search + window.location.hash);
+    }
+</script>
+
 <script type="text/javascript" src="../Scripts/PageScript.js"></script>
 
 <script type="text/javascript" language="javascript">
