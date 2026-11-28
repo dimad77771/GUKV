@@ -6,8 +6,8 @@
     OnSelecting="SelectInspection" OnInserting="WriteInspection" OnUpdating="WriteInspection" OnDeleting="WriteInspection"
     SelectCommand="SELECT * FROM dbo.reports1nf_arenda_inspections WHERE report_id=@rid AND arenda_id=@aid ORDER BY act_date DESC, id DESC"
     InsertCommand="INSERT INTO dbo.reports1nf_arenda_inspections
-        (report_id, arenda_id, order_num, order_date, lessor_rep, holder_rep, tenant_rep, holder_name, holder_street, holder_house, area, agreement_num, agreement_date, property_use, condition, sublease, area_matches, rent_payment, insurance, accessibility, other_info, documents, violations, warning, recorded_by, receipt, sent_date, sent_address, sender, act_num, act_date)
-        VALUES (@rid, @aid, @order_num, @order_date, @lessor_rep, @holder_rep, @tenant_rep, @holder_name, @holder_street, @holder_house, @area, @agreement_num, @agreement_date, @property_use, @condition, @sublease, @area_matches, @rent_payment, @insurance, @accessibility, @other_info, @documents, @violations, @warning, @recorded_by, @receipt, @sent_date, @sent_address, @sender, @act_num, @act_date)"
+        (report_id, arenda_id, order_num, order_date, lessor_rep, holder_rep, tenant_rep, holder_name, holder_street, holder_house, area, agreement_num, agreement_date, property_use, condition, sublease, area_matches, rent_payment, insurance, accessibility, other_info, documents, violations, warning, rent_arrears_total, recorded_by, receipt, sent_date, sent_address, sender, act_num, act_date)
+        VALUES (@rid, @aid, @order_num, @order_date, @lessor_rep, @holder_rep, @tenant_rep, @holder_name, @holder_street, @holder_house, @area, @agreement_num, @agreement_date, @property_use, @condition, @sublease, @area_matches, @rent_payment, @insurance, @accessibility, @other_info, @documents, @violations, @warning, @rent_arrears_total, @recorded_by, @receipt, @sent_date, @sent_address, @sender, @act_num, @act_date)"
     UpdateCommand="UPDATE dbo.reports1nf_arenda_inspections SET
         order_num=@order_num,
         order_date=@order_date,
@@ -31,6 +31,7 @@
         documents=@documents,
         violations=@violations,
         warning=@warning,
+        rent_arrears_total=@rent_arrears_total,
         recorded_by=@recorded_by,
         receipt=@receipt,
         sent_date=@sent_date,
@@ -63,6 +64,7 @@
         <asp:Parameter Name="documents" DbType="AnsiString" />
         <asp:Parameter Name="violations" DbType="AnsiString" />
         <asp:Parameter Name="warning" DbType="AnsiString" />
+        <asp:Parameter Name="rent_arrears_total" DbType="Decimal" />
         <asp:Parameter Name="recorded_by" DbType="AnsiString" />
         <asp:Parameter Name="receipt" DbType="AnsiString" />
         <asp:Parameter Name="sent_date" DbType="Date" />
@@ -95,6 +97,7 @@
         <asp:Parameter Name="documents" DbType="AnsiString" />
         <asp:Parameter Name="violations" DbType="AnsiString" />
         <asp:Parameter Name="warning" DbType="AnsiString" />
+        <asp:Parameter Name="rent_arrears_total" DbType="Decimal" />
         <asp:Parameter Name="recorded_by" DbType="AnsiString" />
         <asp:Parameter Name="receipt" DbType="AnsiString" />
         <asp:Parameter Name="sent_date" DbType="Date" />
@@ -107,7 +110,17 @@
         <asp:Parameter Name="id" Type="Int32" />
     </DeleteParameters>
 </asp:SqlDataSource>
-<dx:ASPxGridView ID="Grid" runat="server" DataSourceID="Inspections" KeyFieldName="id" AutoGenerateColumns="False" Width="100%" OnInitNewRow="InitInspection">
+<style type="text/css">
+    .rent-inspections-grid:not(.show-rent-arrears) .rent-inspection-arrears { display: none; }
+</style>
+<script type="text/javascript">
+    function updateRentInspectionArrears(editor) {
+        var grid = editor.GetMainElement().closest(".rent-inspections-grid");
+        grid.classList.toggle("show-rent-arrears", editor.GetValue() === editor.cpArrearsWarning);
+    }
+</script>
+<dx:ASPxGridView ID="Grid" runat="server" DataSourceID="Inspections" KeyFieldName="id" AutoGenerateColumns="False" Width="100%"
+    CssClass="rent-inspections-grid" OnInitNewRow="InitInspection" OnCellEditorInitialize="InitInspectionEditor">
     <ClientSideEvents CustomButtonClick="function(s, e) {
         if (e.buttonID === 'InspectionAct') {
             e.processOnServer = false;
@@ -183,6 +196,7 @@
             <PropertiesComboBox ValueType="System.String"><Items>
                 <dx:ListEditItem Text="Задовільний" Value="Задовільний" />
                 <dx:ListEditItem Text="Незадовільний" Value="Незадовільний" />
+                <dx:ListEditItem Text="Інше" Value="Інше" />
             </Items></PropertiesComboBox>
         </dx:GridViewDataComboBoxColumn>
         <dx:GridViewDataComboBoxColumn FieldName="sublease" Caption="Наявність суборенди" Visible="False">
@@ -214,6 +228,7 @@
             <PropertiesComboBox ValueType="System.String"><Items>
                 <dx:ListEditItem Text="Пристосовано" Value="Пристосовано" />
                 <dx:ListEditItem Text="Не пристосовано" Value="Не пристосовано" />
+                <dx:ListEditItem Text="Не потребує" Value="Не потребує" />
             </Items></PropertiesComboBox>
         </dx:GridViewDataComboBoxColumn>
         <dx:GridViewDataMemoColumn FieldName="other_info" Caption="Інше (зазначити)" Visible="False">
@@ -229,30 +244,40 @@
                 <dx:ListEditItem Text="Не виявлено" Value="Не виявлено" />
             </Items></PropertiesComboBox>
         </dx:GridViewDataComboBoxColumn>
-        <dx:GridViewDataMemoColumn FieldName="warning" Caption="Попередження щодо усунення порушень" Visible="False">
+        <dx:GridViewDataComboBoxColumn FieldName="warning" Caption="Попередження щодо усунення порушень" Visible="False">
             <EditFormSettings Visible="True" VisibleIndex="21" ColumnSpan="1" />
-        </dx:GridViewDataMemoColumn>
+            <PropertiesComboBox ValueType="System.String" DropDownStyle="DropDownList">
+                <ClientSideEvents Init="updateRentInspectionArrears" SelectedIndexChanged="updateRentInspectionArrears" />
+            </PropertiesComboBox>
+        </dx:GridViewDataComboBoxColumn>
+        <dx:GridViewDataSpinEditColumn FieldName="rent_arrears_total" Caption="Заборгованість по орендній платі, грн. (без ПДВ) — всього" Visible="False">
+            <EditFormSettings Visible="True" VisibleIndex="22" ColumnSpan="2" />
+            <EditFormCaptionStyle CssClass="rent-inspection-arrears" />
+            <PropertiesSpinEdit NumberType="Float" DecimalPlaces="2" AllowNull="True" DisplayFormatString="n2">
+                <SpinButtons ShowIncrementButtons="False" />
+            </PropertiesSpinEdit>
+        </dx:GridViewDataSpinEditColumn>
         <dx:GridViewDataTextColumn FieldName="recorded_by" Caption="Фото (відео) фіксацію здійснював" Visible="False">
-            <EditFormSettings Visible="True" VisibleIndex="22" ColumnSpan="1" />
+            <EditFormSettings Visible="True" VisibleIndex="23" ColumnSpan="1" />
         </dx:GridViewDataTextColumn>
         <dx:GridViewDataMemoColumn FieldName="receipt" Caption="Примірник Акта отримав Орендар / від отримання відмовився" Visible="False">
-            <EditFormSettings Visible="True" VisibleIndex="23" ColumnSpan="1" />
+            <EditFormSettings Visible="True" VisibleIndex="24" ColumnSpan="1" />
         </dx:GridViewDataMemoColumn>
         <dx:GridViewDataDateColumn FieldName="sent_date" Caption="Дата надсилання примірника Акта орендарю" Visible="False">
-            <EditFormSettings Visible="True" VisibleIndex="24" ColumnSpan="1" />
+            <EditFormSettings Visible="True" VisibleIndex="25" ColumnSpan="1" />
             <PropertiesDateEdit DisplayFormatString="dd.MM.yyyy" EditFormat="Custom" EditFormatString="dd.MM.yyyy" />
         </dx:GridViewDataDateColumn>
         <dx:GridViewDataTextColumn FieldName="sent_address" Caption="Реквізити адреси відправлення" Visible="False">
-            <EditFormSettings Visible="True" VisibleIndex="25" ColumnSpan="1" />
-        </dx:GridViewDataTextColumn>
-        <dx:GridViewDataTextColumn FieldName="sender" Caption="Відправник (ПІБ, посада)" Visible="False">
             <EditFormSettings Visible="True" VisibleIndex="26" ColumnSpan="1" />
         </dx:GridViewDataTextColumn>
-        <dx:GridViewDataTextColumn FieldName="act_num" Caption="Номер акта перевірки" Visible="True">
+        <dx:GridViewDataTextColumn FieldName="sender" Caption="Відправник (ПІБ, посада)" Visible="False">
             <EditFormSettings Visible="True" VisibleIndex="27" ColumnSpan="1" />
         </dx:GridViewDataTextColumn>
-        <dx:GridViewDataDateColumn FieldName="act_date" Caption="Дата акта перевірки" Visible="True">
+        <dx:GridViewDataTextColumn FieldName="act_num" Caption="Номер акта перевірки" Visible="True">
             <EditFormSettings Visible="True" VisibleIndex="28" ColumnSpan="1" />
+        </dx:GridViewDataTextColumn>
+        <dx:GridViewDataDateColumn FieldName="act_date" Caption="Дата акта перевірки" Visible="True">
+            <EditFormSettings Visible="True" VisibleIndex="29" ColumnSpan="1" />
             <PropertiesDateEdit DisplayFormatString="dd.MM.yyyy" EditFormat="Custom" EditFormatString="dd.MM.yyyy" />
         </dx:GridViewDataDateColumn>
     </Columns>

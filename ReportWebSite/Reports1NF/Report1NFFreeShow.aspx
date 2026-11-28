@@ -58,6 +58,10 @@
     function GridViewFreeSquareEndCallback(s, e) {
 
         AdjustGridSizes();
+        if (s.cpApplicationUnavailable) {
+            delete s.cpApplicationUnavailable;
+            alert("Подання заявки для цього об’єкта зараз недоступне.");
+        }
     }
 
 	function ShowPhoto(s, e) {
@@ -197,7 +201,8 @@
 
 ,(SELECT case when Q.site_text <> '' then Q.site_text else Q.public_name end FROM free_proc_step_dict Q where Q.step_id = fs.freecycle_step_dict_id) freecycle_step_name
 ,(SELECT Q.color FROM free_proc_step_dict Q where Q.step_id = fs.freecycle_step_dict_id) freecycle_step_color
-,case when (SELECT Q.allow_zayav FROM free_proc_step_dict Q where Q.step_id = fs.freecycle_step_dict_id) = 0 then '0' else '1' end allow_zayav
+,case when ltrim(rtrim(fs.include_in_perelik)) = '2'
+    or (SELECT Q.allow_zayav FROM free_proc_step_dict Q where Q.step_id = fs.freecycle_step_dict_id) = 0 then '0' else '1' end allow_zayav
 
 ,fs.zal_balans_vartist
 ,fs.perv_balans_vartist

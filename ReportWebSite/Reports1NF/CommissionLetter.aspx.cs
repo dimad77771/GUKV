@@ -47,6 +47,10 @@ public class CommissionLetter
 		{
 			filedop = "Дарницька РДА";
 		}
+		else if (orend == "Дніпровська районна в місті Києві державна адміністрація")
+		{
+			filedop = "Дніпровська РДА";
+		}
 		var file = "Шаблон_власком_ПК_КМКЛ_продовження" + (filedop != "" ? "__" + filedop : "") +  ".docx";
 
 

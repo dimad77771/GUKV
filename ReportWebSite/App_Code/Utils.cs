@@ -45,6 +45,7 @@ public static class Utils
 	public const string DKVOrganizationControllerRole = "DKVOrganizationController";
     public const string DKVObjectControllerRole = "DKVObjectController";
     public const string DKVArendaControllerRole = "DKVArendaController";
+    public const string RentInspectionsRole = "Перевірки";
     public const string DKVArendaPaymentsControllerRole = "DKVArendaPaymentsController";
     public const string RDAControllerRole = "RDAController";
     public const string MISTOControllerRole = "MISTOController";

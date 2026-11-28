@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Web;
 using System.Web.Security;
@@ -226,9 +227,6 @@ public partial class Reports1NF_OrgRentAgreement : System.Web.UI.Page
 
 				SqlDataSourceArendaArchive.SelectParameters["arid"].DefaultValue = agreementIdStr.Trim();
 
-				SqlDataSourceDictRentalRate.SelectParameters["arenda_id"].DefaultValue = agreementIdStr.ToString();
-				SqlDataSourceDictRentalRate.SelectParameters["report_id"].DefaultValue = ReportID.ToString();
-
 				SqlDataSourceDictFactichVikorist.SelectParameters["arenda_id"].DefaultValue = agreementIdStr.ToString();
 				SqlDataSourceDictFactichVikorist.SelectParameters["report_id"].DefaultValue = ReportID.ToString();
 			}
@@ -348,7 +346,8 @@ public partial class Reports1NF_OrgRentAgreement : System.Web.UI.Page
 		IsReadOnlyForm = !(reportBelongsToUser && userIsReportSubmitter);
 		InspectionList.ReportId = ReportID;
 		InspectionList.AgreementId = RentAgreementID;
-		InspectionList.CanEdit = !IsReadOnlyForm || Roles.IsUserInRole(Utils.AdministratorRole);
+		InspectionList.CanEdit = Roles.IsUserInRole(Utils.AdministratorRole)
+			|| Roles.IsUserInRole(Utils.RentInspectionsRole);
 		InspectionList.FillDefaults = FillInspectionDefaults;
 
 		// Enable or disable 'special payments' field
@@ -400,7 +399,33 @@ public partial class Reports1NF_OrgRentAgreement : System.Web.UI.Page
         e.NewValues["agreement_num"] = number.Text;
         if (date.Value is DateTime)
             e.NewValues["agreement_date"] = date.Date.ToString("dd.MM.yyyy");
-        e.NewValues["area"] = NotesDataSource.Compute("SUM(rent_square)", "");
+
+        var insuranceNumberEditor = Utils.FindControlRecursive(InsuranceForm, "insurance_contract_num") as ASPxTextBox;
+        var insuranceDateEditor = Utils.FindControlRecursive(InsuranceForm, "insurance_contract_date") as ASPxDateEdit;
+        string insuranceNumber = insuranceNumberEditor == null ? string.Empty : insuranceNumberEditor.Text.Trim().TrimStart('№').TrimStart();
+        if (insuranceNumber.Length > 0 && insuranceDateEditor != null && insuranceDateEditor.Value is DateTime)
+        {
+            e.NewValues["insurance"] = "№ " + insuranceNumber + " від "
+                + insuranceDateEditor.Date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
+        }
+
+        var debtEditor = Utils.FindControlRecursive(CollectionForm, "EditCollectionDebtTotal") as ASPxSpinEdit;
+        decimal? debtTotal = debtEditor == null ? null : debtEditor.Value as decimal?;
+        bool hasArrears = debtTotal.GetValueOrDefault() > 0m;
+        e.NewValues["warning"] = hasArrears ? RentInspectionAct.ArrearsWarning : RentInspectionAct.NoViolationsWarning;
+        e.NewValues["rent_arrears_total"] = hasArrears ? debtTotal : null;
+
+        DataTable notes = NotesDataSource;
+        e.NewValues["area"] = notes.Compute("SUM(rent_square)", "");
+
+        var rentalRates = (DataView)SqlDataSourceDictRentalRate.Select(DataSourceSelectArguments.Empty);
+        var intendedUses = from note in notes.Rows.Cast<DataRow>()
+                           join rate in rentalRates.Cast<DataRowView>() on note["payment_type_id"] equals rate["id"]
+                           let name = Convert.ToString(rate["full_name"]).Trim()
+                           where name.Length > 0
+                           select name;
+        var comparer = StringComparer.Create(CultureInfo.GetCultureInfo("uk-UA"), true);
+        e.NewValues["property_use"] = string.Join("; ", intendedUses.Distinct(comparer).OrderBy(name => name, comparer));
     }
 
     protected bool IsReadOnlyForm { get; set; }
@@ -1953,6 +1978,8 @@ public partial class Reports1NF_OrgRentAgreement : System.Web.UI.Page
 				EnableInsuranceControl(panelInsurance, enable, "insurance_start");
 				EnableInsuranceControl(panelInsurance, enable, "insurance_end");
 				EnableInsuranceControl(panelInsurance, enable, "insurance_sum");
+			EnableInsuranceControl(panelInsurance, enable, "insurance_contract_num");
+			EnableInsuranceControl(panelInsurance, enable, "insurance_contract_date");
 				/*
                 panelInsurance.FindControl("lbl_insurance_start").Visible = visibility;
                 panelInsurance.FindControl("insurance_start").Visible = visibility;
@@ -1966,15 +1993,10 @@ public partial class Reports1NF_OrgRentAgreement : System.Web.UI.Page
 
 	protected void EnableInsuranceControl(Control panelInsurance, bool enable, string controlID)
 	{
-		Control ctl = panelInsurance.FindControl(controlID);
-
-		if (ctl is ASPxSpinEdit)
+		var editor = panelInsurance.FindControl(controlID) as ASPxEdit;
+		if (editor != null)
 		{
-			(ctl as ASPxSpinEdit).ClientEnabled = enable;
-		}
-		else if (ctl is ASPxDateEdit)
-		{
-			(ctl as ASPxDateEdit).ClientEnabled = enable;
+			editor.ClientEnabled = enable;
 		}
 	}
 
@@ -2065,6 +2087,8 @@ public partial class Reports1NF_OrgRentAgreement : System.Web.UI.Page
 			AddQueryParameter(ref fieldList, "insurance_start", "insurance_start", Reports1NFUtils.GetDateValue(controls, "insurance_start"), parameters);
 			AddQueryParameter(ref fieldList, "insurance_end", "insurance_end", Reports1NFUtils.GetDateValue(controls, "insurance_end"), parameters);
 			AddQueryParameter(ref fieldList, "insurance_sum", "insurance_sum", Reports1NFUtils.GetEditNumeric(controls, "insurance_sum"), parameters);
+			AddQueryParameter(ref fieldList, "insurance_contract_num", "insurance_contract_num", Reports1NFUtils.GetEditText(controls, "insurance_contract_num"), parameters);
+			AddQueryParameter(ref fieldList, "insurance_contract_date", "insurance_contract_date", Reports1NFUtils.GetDateValue(controls, "insurance_contract_date"), parameters);
 
 			var building_id = Reports1NFUtils.GetEditNumeric(controls, "AddrBuildingId");
 			AddQueryParameter(ref fieldList, "building_id", "buildingid", building_id, parameters);

@@ -35,7 +35,8 @@ public partial class Reports1NF_Report1NFFreeShowMobile : Page
     private const string StepName = "CASE WHEN step.site_text <> '' THEN step.site_text ELSE step.public_name END";
     private const string ActiveApplication = @"EXISTS (SELECT 1 FROM auction_uchasnik participant
         WHERE participant.free_square_id = fs.id AND participant.UserId = @participantId AND participant.is_arhiv = 0)";
-    private const string CanApply = @"CASE WHEN step.allow_zayav = 0
+    private const string CanApply = @"CASE WHEN " + CabinetUtils.SecondListPredicate + @"
+        OR step.allow_zayav = 0
         OR RTRIM(COALESCE(" + StepName + @", '')) = @ets
         OR COALESCE(dbo.CabinetOrendarStage(fs.id, @userId), '') <> ''
         OR " + ActiveApplication + @"

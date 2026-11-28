@@ -1924,6 +1924,14 @@ public static class Reports1NFUtils
         }
     }
 
+    private static Dictionary<string, string> CreateRentAgreementSqlFieldMapping(Dictionary<string, string> mapping)
+    {
+        var sqlMapping = GUKV.ImportToolUtils.FieldMappings.ReverseMapping(mapping);
+        sqlMapping.Add("insurance_contract_num", "insurance_contract_num");
+        sqlMapping.Add("insurance_contract_date", "insurance_contract_date");
+        return sqlMapping;
+    }
+
     public static void SendRentAgreement(SqlConnection connectionSql, /*FbConnection connection1NF,*/
         int reportId, ref int agreementId)
     {
@@ -2083,7 +2091,7 @@ public static class Reports1NFUtils
                 // Remove the fields that we are going to set manually
                 mapping.Remove("ARCH_KOD");
 
-                mapping = GUKV.ImportToolUtils.FieldMappings.ReverseMapping(mapping);
+                mapping = CreateRentAgreementSqlFieldMapping(mapping);
 
                 // Update the rent agreement information
                 //string fieldList1NF = "";
@@ -3633,7 +3641,7 @@ public static class Reports1NFUtils
         mapping.Remove("UPDT_SOURCE");
         mapping.Remove("PRIZNAK_1NF");
 
-        mapping = GUKV.ImportToolUtils.FieldMappings.ReverseMapping(mapping);
+        mapping = CreateRentAgreementSqlFieldMapping(mapping);
 
         string destFieldList1NF = "";
         string destFieldListSql = "";

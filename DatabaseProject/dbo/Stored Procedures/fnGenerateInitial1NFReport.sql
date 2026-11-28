@@ -589,7 +589,26 @@ AS
 	DEALLOCATE Balans_Obj_Cursor;
 	
 	/* Copy information about rent agreements to the 'report1nf_arenda' table */
-	INSERT INTO reports1nf_arenda SELECT
+	INSERT INTO dbo.reports1nf_arenda (
+		[id], [building_id], [org_balans_id], [org_renter_id], [org_giver_id],
+		[balans_id], [rent_year], [object_kind_id], [purpose_group_id], [purpose_id],
+		[purpose_str], [name], [is_privat], [update_src_id], [agreement_kind_id],
+		[agreement_date], [agreement_num], [agreement_str], [floor_number], [num_people],
+		[cost_narah], [cost_payed], [cost_debt], [cost_agreement], [cost_expert_1m],
+		[cost_expert_total], [pidstava], [pidstava_date], [pidstava_num], [pidstava_fact],
+		[pidstava2], [pidstava_num2], [pidstava_date2], [pidstava_display], [rent_start_date],
+		[rent_finish_date], [rent_actual_finish_date], [rent_rate], [rent_rate_uah], [rent_square],
+		[priznak_1nf], [debt_timespan], [order_num], [order_date], [order_no2],
+		[rishennya_id], [is_inactive], [inactive_date], [is_deleted], [del_date],
+		[date_expert], [is_subarenda], [privat_kind_id], [num_primirnikiv], [date_expl_enter],
+		[num_akt], [date_akt], [num_bti], [date_bti], [svidotstvo_serial],
+		[svidotstvo_num], [svidotstvo_date], [payment_type_id], [arch_id], [modified_by],
+		[modify_date], [note], [agreement_state], [is_insured], [insurance_start],
+		[insurance_end], [insurance_sum], [report_id], [submit_date], [building_1nf_unique_id],
+		[is_loan_agreement], [is_valid], [validation_errors], [base_month], [method_calc_id],
+		[insurance_contract_num], [insurance_contract_date]
+	)
+	SELECT
 		 ar.[id]
 		,ar.[building_id]
 		,ar.[org_balans_id]
@@ -670,6 +689,8 @@ AS
 	    ,'' AS 'validation_errors'
 		,base_month
 		,method_calc_id
+		,ar.[insurance_contract_num]
+		,ar.[insurance_contract_date]
 	FROM arenda ar
 	WHERE ar.org_balans_id = @ORG_ID AND (ar.is_deleted IS NULL OR ar.is_deleted = 0) AND (ar.is_privat IS NULL OR ar.is_privat = 0)
 				

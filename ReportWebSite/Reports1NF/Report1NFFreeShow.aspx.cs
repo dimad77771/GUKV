@@ -101,18 +101,29 @@ public partial class Reports1NF_Report1NFFreeShow : System.Web.UI.Page
 
 			using(var connection = Utils.ConnectToDatabase())
 			using (var transaction = connection.BeginTransaction())
+			using (var command = connection.CreateCommand())
 			{
-				var orendarUserId = Utils.GetUserId();
-				var zayavkaDate = DateTime.Now;
+				command.Transaction = transaction;
+				command.CommandText = @"SELECT CASE WHEN " + CabinetUtils.SecondListPredicate + @" THEN 0 ELSE 1 END
+					FROM dbo.reports1nf_balans_free_square fs WITH (UPDLOCK, HOLDLOCK) WHERE fs.id = @id";
+				command.Parameters.Add("@id", SqlDbType.Int).Value = free_square_id;
+				if (Object.Equals(command.ExecuteScalar(), 1))
+				{
+					var orendarUserId = Utils.GetUserId();
+					var zayavkaDate = DateTime.Now;
 
+					CabinetUtils.AddUchasnik(free_square_id, orendarUserId, zayavkaDate, connection, transaction);
+					CabinetUtils.ChangeStage(free_square_id, 200100, connection, transaction);
 
-				CabinetUtils.AddUchasnik(free_square_id, orendarUserId, zayavkaDate, connection, transaction);
-				CabinetUtils.ChangeStage(free_square_id, 200100, connection, transaction);
+					CabinetUtils.SendEmail(connection, transaction, free_square_id, "Заявка подана -- Орендодавцю", zayavkaDate: zayavkaDate);
+					CabinetUtils.SendEmail(connection, transaction, free_square_id, "Заявка подана -- Орендарю", orendarUserId: orendarUserId);
 
-				CabinetUtils.SendEmail(connection, transaction, free_square_id, "Заявка подана -- Орендодавцю", zayavkaDate: zayavkaDate);
-				CabinetUtils.SendEmail(connection, transaction, free_square_id, "Заявка подана -- Орендарю", orendarUserId: orendarUserId);
-
-				transaction.Commit();
+					transaction.Commit();
+				}
+				else
+				{
+					FreeSquareGridView.JSProperties["cpApplicationUnavailable"] = true;
+				}
 			}
 
 			FreeSquareGridView.DataBind();
@@ -358,6 +369,8 @@ public partial class Reports1NF_Report1NFFreeShow : System.Web.UI.Page
 
 public static class CabinetUtils
 {
+	public const string SecondListPredicate = "LTRIM(RTRIM(fs.include_in_perelik)) = '2'";
+
 	const string BALANSODERZHATEL = "balansoderzhatel";
 	const string ORENDAR = "orendar";
 	const string ORENDODAVECZ = "orendodavecz";

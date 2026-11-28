@@ -75,6 +75,8 @@
     [orandodavec_user_id]     INT             NULL,
     [base_month]              DATE            NULL,
     [method_calc_id]          INT             NULL,
+    [insurance_contract_num]  NVARCHAR (100)  NULL,
+    [insurance_contract_date] DATE            NULL,
     PRIMARY KEY CLUSTERED ([id] ASC),
     CONSTRAINT [fk_arenda_agreement_kind] FOREIGN KEY ([agreement_kind_id]) REFERENCES [dbo].[dict_arenda_agreement_kind] ([id]),
     CONSTRAINT [fk_arenda_balans] FOREIGN KEY ([balans_id]) REFERENCES [dbo].[balans] ([id]),

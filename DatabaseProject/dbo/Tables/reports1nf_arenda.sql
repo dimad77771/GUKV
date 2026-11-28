@@ -79,6 +79,8 @@
     [validation_errors]       TEXT            NULL,
     [base_month]              DATE            NULL,
     [method_calc_id]          INT             NULL,
+    [insurance_contract_num]  NVARCHAR (100)  NULL,
+    [insurance_contract_date] DATE            NULL,
     PRIMARY KEY CLUSTERED ([report_id] ASC, [id] ASC),
     CONSTRAINT [FK_reports1nf_arenda_reports1nf] FOREIGN KEY ([report_id]) REFERENCES [dbo].[reports1nf] ([id]) ON DELETE CASCADE ON UPDATE CASCADE
 );

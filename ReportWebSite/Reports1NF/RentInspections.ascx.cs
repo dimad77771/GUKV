@@ -16,6 +16,7 @@ public partial class RentInspections : UserControl
     {
         var actions = (GridViewCommandColumn)Grid.Columns["Actions"];
         actions.ShowNewButton = actions.ShowEditButton = actions.ShowDeleteButton = CanEdit;
+        actions.ShowNewButtonInHeader = CanEdit;
         Grid.JSProperties["cpActUrl"] = "OrgRentAgreement.aspx?rid=" + ReportId + "&aid=" + AgreementId + "&inspectionAct=";
         base.OnPreRender(e);
     }
@@ -23,6 +24,27 @@ public partial class RentInspections : UserControl
     protected void InitInspection(object sender, ASPxDataInitNewRowEventArgs e)
     {
         if (CanEdit) FillDefaults(e);
+    }
+
+    protected void InitInspectionEditor(object sender, ASPxGridViewEditorEventArgs e)
+    {
+        if (e.Column.FieldName == "rent_arrears_total")
+            e.Editor.CssClass += " rent-inspection-arrears";
+
+        if (e.Column.FieldName != "warning")
+            return;
+
+        var editor = (ASPxComboBox)e.Editor;
+        editor.Items.Add(RentInspectionAct.NoViolationsWarning, RentInspectionAct.NoViolationsWarning);
+        editor.Items.Add(RentInspectionAct.ArrearsWarning, RentInspectionAct.ArrearsWarning);
+        editor.JSProperties["cpArrearsWarning"] = RentInspectionAct.ArrearsWarning;
+
+        if (!Grid.IsNewRowEditing)
+        {
+            var savedWarning = Grid.GetRowValues(e.VisibleIndex, "warning") as string;
+            if (!string.IsNullOrEmpty(savedWarning) && editor.Items.FindByValue(savedWarning) == null)
+                editor.Items.Add(savedWarning, savedWarning);
+        }
     }
 
     private void AddScope(SqlCommand cmd)
@@ -40,6 +62,12 @@ public partial class RentInspections : UserControl
     {
         if (!CanEdit)
             throw new System.Web.HttpException(403, "Редагування заборонено");
-        AddScope((SqlCommand)e.Command);
+
+        var command = (SqlCommand)e.Command;
+        if (command.Parameters.Contains("@rent_arrears_total")
+            && command.Parameters["@warning"].Value as string != RentInspectionAct.ArrearsWarning)
+            command.Parameters["@rent_arrears_total"].Value = DBNull.Value;
+
+        AddScope(command);
     }
 }

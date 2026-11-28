@@ -392,6 +392,8 @@
             insurance_start.SetEnabled(isInsured);
             insurance_end.SetEnabled(isInsured);
             insurance_sum.SetEnabled(isInsured);
+            insurance_contract_num.SetEnabled(isInsured);
+            insurance_contract_date.SetEnabled(isInsured);
         }
 
         function OnValidateInsuranceSum(s, e) {
@@ -1635,19 +1637,9 @@ SELECT id, zkpo_code + ' - ' + full_name AS 'search_name' FROM organizations org
 
 <mini:ProfiledSqlDataSource ID="SqlDataSourceDictRentalRate" runat="server" 
     ConnectionString="<%$ ConnectionStrings:GUKVConnectionString %>" 
-    SelectCommand="SELECT id, short_name = left(full_name, 150), rental_rate 
+    SelectCommand="SELECT id, full_name, short_name = left(full_name, 150), rental_rate
     FROM dict_rental_rate
-    -- WHERE 
-    -- (
-	--     short_name not like 'N 415/1280 %'
-	-- 	    or
-	--     exists (select Q.payment_type_id from reports1nf_arenda_notes Q where Q.arenda_id = @arenda_id and Q.report_id = @report_id and Q.payment_type_id = dict_rental_rate.id)
-    -- )
     ORDER BY case when full_name like '2023 %' then 2 else 1 end, short_name">
-     <SelectParameters>
-        <asp:Parameter Name="arenda_id" />
-        <asp:Parameter Name="report_id" />
-    </SelectParameters>
 </mini:ProfiledSqlDataSource>
 
 <mini:ProfiledSqlDataSource ID="SqlDataSourceDictFactichVikorist" runat="server" 
@@ -3220,6 +3212,19 @@ WHERE id = @id"
                                                         <ClientSideEvents Validation="OnValidateInsuranceEnd" />                                                                
                                                     </dx:ASPxDateEdit>
                                                 </td>
+                                            </tr>
+                                            <tr>
+                                                <td><dx:ASPxLabel ID="lbl_insurance_contract_num" runat="server" Text="Договір страхування майна №" /></td>
+                                                <td>
+                                                    <dx:ASPxTextBox ID="insurance_contract_num" ClientInstanceName="insurance_contract_num" runat="server"
+                                                        Text='<%# EvaluateTrimStr(Eval("insurance_contract_num")) %>' Width="150px" MaxLength="100" Title="Договір страхування майна №" />
+                                                </td>
+                                                <td><dx:ASPxLabel ID="lbl_insurance_contract_date" runat="server" Text="Дата договору страхування майна" /></td>
+                                                <td align="right">
+                                                    <dx:ASPxDateEdit ID="insurance_contract_date" ClientInstanceName="insurance_contract_date" runat="server"
+                                                        Value='<%# Eval("insurance_contract_date") %>' Width="150px" Title="Дата договору страхування майна" />
+                                                </td>
+                                                <td></td>
                                             </tr>
                                         </table>
                                     </dx:PanelContent>

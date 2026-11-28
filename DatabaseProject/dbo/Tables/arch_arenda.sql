@@ -82,6 +82,8 @@
     [report_id]               INT             NULL,
     [base_month]              DATE            NULL,
     [method_calc_id]          INT             NULL,
+    [insurance_contract_num]  NVARCHAR (100)  NULL,
+    [insurance_contract_date] DATE            NULL,
     CONSTRAINT [PK__arch_are__822B0C72283271E8] PRIMARY KEY CLUSTERED ([archive_id] ASC)
 );
 
