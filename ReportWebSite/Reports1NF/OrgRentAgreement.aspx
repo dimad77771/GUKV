@@ -1639,7 +1639,7 @@ SELECT id, zkpo_code + ' - ' + full_name AS 'search_name' FROM organizations org
     ConnectionString="<%$ ConnectionStrings:GUKVConnectionString %>" 
     SelectCommand="SELECT id, full_name, short_name = left(full_name, 150), rental_rate
     FROM dict_rental_rate
-    ORDER BY case when full_name like '2023 %' then 2 else 1 end, short_name">
+    ORDER BY case when full_name like '%6320/6361%' then 1 else 2 end, case when full_name like '2023 %' then 2 else 1 end, short_name">
 </mini:ProfiledSqlDataSource>
 
 <mini:ProfiledSqlDataSource ID="SqlDataSourceDictFactichVikorist" runat="server" 
