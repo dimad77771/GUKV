@@ -763,7 +763,10 @@ ar.report_id, ar.id as arenda_id
 
 ,case when ar.modify_date is not null and ar.modify_date >= W.kvartal_minus_1 then 1 else 0 end as v210
 ,case when U.ex_ref_balans_id > 0 then 1 else 0 end as v220
-,case when exists (select 1 from reports1nf_arendaphotos Q where Q.arenda_id = ar.id) then 1 else 0 end as v230
+,case when exists (select 1 from reports1nf_arendaphotos Q where Q.arenda_id = ar.id)
+    or exists (select 1 from reports1nf_arenda_scandocument_attachfiles Q
+        where Q.free_square_id = 500000 * cast(ar.report_id as bigint) + ar.id)
+    then 1 else 0 end as v230
 ,case when U.ex_purpose_group_id > 0 then 1 else 0 end as v240
 ,case when U.ex_payment_type_id > 0 then 1 else 0 end as v250
 ,case when U.ex_cost_agreement > 0 then 1 else 0 end as v260

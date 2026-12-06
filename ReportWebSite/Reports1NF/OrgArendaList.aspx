@@ -337,7 +337,10 @@ povidoleno2_date,povidoleno2_num,
 povidoleno3_date,povidoleno3_num,
 povidoleno4_date,povidoleno4_num,
 (SELECT sum(Q.cost_agreement) FROM reports1nf_arenda_notes Q WHERE (Q.is_deleted IS NULL OR Q.is_deleted = 0) AND Q.report_id = ar.report_id AND arenda_id = ar.id) as cost_agreement_total,
-case when exists (select 1 from reports1nf_arendaphotos Q where Q.arenda_id = ar.id) then 1 else 0 end as has_reports1nf_photos,
+case when exists (select 1 from reports1nf_arendaphotos Q where Q.arenda_id = ar.id)
+    or exists (select 1 from reports1nf_arenda_scandocument_attachfiles Q
+        where Q.free_square_id = 500000 * cast(ar.report_id as bigint) + ar.id)
+    then 1 else 0 end as has_reports1nf_photos,
 
 ar.base_month,
 (SELECT Q.name FROM dict_method_calc Q where Q.id = ar.method_calc_id) as method_calc_name

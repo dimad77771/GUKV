@@ -2,25 +2,23 @@
 <%@ Register Assembly="DevExpress.Web.v20.1" Namespace="DevExpress.Web" TagPrefix="dx" %>
 <asp:SqlDataSource ID="Representatives" runat="server" ConnectionString="<%$ ConnectionStrings:GUKVConnectionString %>"
     SelectCommand="SELECT DISTINCT name FROM dbo.dict_lessor_representatives WHERE name IS NOT NULL ORDER BY name" />
+<asp:SqlDataSource ID="BalanceHolderRepresentatives" runat="server" ConnectionString="<%$ ConnectionStrings:GUKVConnectionString %>"
+    SelectCommand="SELECT DISTINCT name FROM dbo.dict_balance_holder_representatives WHERE name IS NOT NULL ORDER BY name" />
 <asp:SqlDataSource ID="Inspections" runat="server" ConnectionString="<%$ ConnectionStrings:GUKVConnectionString %>"
-    OnSelecting="SelectInspection" OnInserting="WriteInspection" OnUpdating="WriteInspection" OnDeleting="WriteInspection"
+    OnSelecting="SelectInspection" OnInserting="WriteInspection" OnUpdating="WriteInspection" OnDeleting="WriteInspection" OnDeleted="InspectionDeleted"
     SelectCommand="SELECT * FROM dbo.reports1nf_arenda_inspections WHERE report_id=@rid AND arenda_id=@aid ORDER BY act_date DESC, id DESC"
     InsertCommand="INSERT INTO dbo.reports1nf_arenda_inspections
-        (report_id, arenda_id, order_num, order_date, lessor_rep, holder_rep, tenant_rep, holder_name, holder_street, holder_house, area, agreement_num, agreement_date, property_use, condition, sublease, area_matches, rent_payment, insurance, accessibility, other_info, documents, violations, warning, rent_arrears_total, recorded_by, receipt, sent_date, sent_address, sender, act_num, act_date)
-        VALUES (@rid, @aid, @order_num, @order_date, @lessor_rep, @holder_rep, @tenant_rep, @holder_name, @holder_street, @holder_house, @area, @agreement_num, @agreement_date, @property_use, @condition, @sublease, @area_matches, @rent_payment, @insurance, @accessibility, @other_info, @documents, @violations, @warning, @rent_arrears_total, @recorded_by, @receipt, @sent_date, @sent_address, @sender, @act_num, @act_date)"
+        (report_id, arenda_id, order_num, order_date, lessor_rep, holder_rep, tenant_rep, area, agreement_num, agreement_date, condition, sublease, area_matches, rent_payment, insurance, accessibility, other_info, documents, violations, warning, rent_arrears_total, recorded_by, receipt, sent_date, sent_address, sender, act_num, act_date)
+        VALUES (@rid, @aid, @order_num, @order_date, @lessor_rep, @holder_rep, @tenant_rep, @area, @agreement_num, @agreement_date, @condition, @sublease, @area_matches, @rent_payment, @insurance, @accessibility, @other_info, @documents, @violations, @warning, @rent_arrears_total, @recorded_by, @receipt, @sent_date, @sent_address, @sender, @act_num, @act_date)"
     UpdateCommand="UPDATE dbo.reports1nf_arenda_inspections SET
         order_num=@order_num,
         order_date=@order_date,
         lessor_rep=@lessor_rep,
         holder_rep=@holder_rep,
         tenant_rep=@tenant_rep,
-        holder_name=@holder_name,
-        holder_street=@holder_street,
-        holder_house=@holder_house,
         area=@area,
         agreement_num=@agreement_num,
         agreement_date=@agreement_date,
-        property_use=@property_use,
         condition=@condition,
         sublease=@sublease,
         area_matches=@area_matches,
@@ -47,13 +45,9 @@
         <asp:Parameter Name="lessor_rep" DbType="AnsiString" />
         <asp:Parameter Name="holder_rep" DbType="AnsiString" />
         <asp:Parameter Name="tenant_rep" DbType="AnsiString" />
-        <asp:Parameter Name="holder_name" DbType="AnsiString" />
-        <asp:Parameter Name="holder_street" DbType="AnsiString" />
-        <asp:Parameter Name="holder_house" DbType="AnsiString" />
         <asp:Parameter Name="area" DbType="Decimal" />
         <asp:Parameter Name="agreement_num" DbType="AnsiString" />
         <asp:Parameter Name="agreement_date" DbType="AnsiString" />
-        <asp:Parameter Name="property_use" DbType="AnsiString" />
         <asp:Parameter Name="condition" DbType="AnsiString" />
         <asp:Parameter Name="sublease" DbType="AnsiString" />
         <asp:Parameter Name="area_matches" DbType="AnsiString" />
@@ -80,13 +74,9 @@
         <asp:Parameter Name="lessor_rep" DbType="AnsiString" />
         <asp:Parameter Name="holder_rep" DbType="AnsiString" />
         <asp:Parameter Name="tenant_rep" DbType="AnsiString" />
-        <asp:Parameter Name="holder_name" DbType="AnsiString" />
-        <asp:Parameter Name="holder_street" DbType="AnsiString" />
-        <asp:Parameter Name="holder_house" DbType="AnsiString" />
         <asp:Parameter Name="area" DbType="Decimal" />
         <asp:Parameter Name="agreement_num" DbType="AnsiString" />
         <asp:Parameter Name="agreement_date" DbType="AnsiString" />
-        <asp:Parameter Name="property_use" DbType="AnsiString" />
         <asp:Parameter Name="condition" DbType="AnsiString" />
         <asp:Parameter Name="sublease" DbType="AnsiString" />
         <asp:Parameter Name="area_matches" DbType="AnsiString" />
@@ -118,13 +108,24 @@
         var grid = editor.GetMainElement().closest(".rent-inspections-grid");
         grid.classList.toggle("show-rent-arrears", editor.GetValue() === editor.cpArrearsWarning);
     }
+    function openRentInspectionFiles(inspectionId) {
+        PopupRentInspectionFiles.SetContentUrl(RentInspectionsGrid.cpFilesUrl + encodeURIComponent(inspectionId));
+        PopupRentInspectionFiles.Show();
+    }
 </script>
-<dx:ASPxGridView ID="Grid" runat="server" DataSourceID="Inspections" KeyFieldName="id" AutoGenerateColumns="False" Width="100%"
+<dx:ASPxPopupControl ID="InspectionFilesPopup" runat="server" ClientInstanceName="PopupRentInspectionFiles"
+    EnableClientSideAPI="True" HeaderText="Файли перевірки" Modal="True" AllowDragging="True"
+    PopupHorizontalAlign="Center" PopupVerticalAlign="Middle" PopupAction="None"
+    ContentUrl="about:blank" Width="875px" Height="730px" />
+<dx:ASPxGridView ID="Grid" runat="server" ClientInstanceName="RentInspectionsGrid" DataSourceID="Inspections" KeyFieldName="id" AutoGenerateColumns="False" Width="100%"
     CssClass="rent-inspections-grid" OnInitNewRow="InitInspection" OnCellEditorInitialize="InitInspectionEditor">
     <ClientSideEvents CustomButtonClick="function(s, e) {
         if (e.buttonID === 'InspectionAct') {
             e.processOnServer = false;
             window.location.href = s.cpActUrl + encodeURIComponent(s.GetRowKey(e.visibleIndex));
+        } else if (e.buttonID === 'InspectionFiles') {
+            e.processOnServer = false;
+            openRentInspectionFiles(s.GetRowKey(e.visibleIndex));
         }
     }" />
     <Templates>
@@ -151,8 +152,18 @@
                 <dx:GridViewCommandColumnCustomButton ID="InspectionAct" Text="Сформувати акт">
                     <Image Url="~/Styles/ReportDocument18.png" AlternateText="Сформувати акт" />
                 </dx:GridViewCommandColumnCustomButton>
+                <dx:GridViewCommandColumnCustomButton ID="InspectionFiles" Text="Файли">
+                    <Image Url="~/Styles/AddAttachmentIcon.png" AlternateText="Файли" />
+                </dx:GridViewCommandColumnCustomButton>
             </CustomButtons>
         </dx:GridViewCommandColumn>
+        <dx:GridViewDataTextColumn Name="InspectionFilesEditor" Caption="Файли перевірки" Visible="False" ReadOnly="True">
+            <EditFormSettings Visible="True" VisibleIndex="100" ColumnSpan="1" />
+            <EditItemTemplate>
+                <dx:ASPxButton ID="InspectionFilesButton" runat="server" Text="Файли" AutoPostBack="False"
+                    OnDataBinding="BindInspectionFilesButton" />
+            </EditItemTemplate>
+        </dx:GridViewDataTextColumn>
         <dx:GridViewDataTextColumn FieldName="order_num" Caption="Номер наказу на проведення перевірки" Visible="True">
             <EditFormSettings Visible="True" VisibleIndex="0" ColumnSpan="1" />
         </dx:GridViewDataTextColumn>
@@ -164,20 +175,12 @@
             <EditFormSettings Visible="True" VisibleIndex="2" ColumnSpan="1" />
             <PropertiesComboBox DataSourceID="Representatives" TextField="name" ValueField="name" ValueType="System.String" DropDownStyle="DropDown" />
         </dx:GridViewDataComboBoxColumn>
-        <dx:GridViewDataTextColumn FieldName="holder_rep" Caption="Представник балансоутримувача" Visible="False">
+        <dx:GridViewDataComboBoxColumn FieldName="holder_rep" Caption="Представник балансоутримувача" Visible="False">
             <EditFormSettings Visible="True" VisibleIndex="3" ColumnSpan="1" />
-        </dx:GridViewDataTextColumn>
+            <PropertiesComboBox DataSourceID="BalanceHolderRepresentatives" TextField="name" ValueField="name" ValueType="System.String" DropDownStyle="DropDown" />
+        </dx:GridViewDataComboBoxColumn>
         <dx:GridViewDataTextColumn FieldName="tenant_rep" Caption="Представник орендаря" Visible="False">
             <EditFormSettings Visible="True" VisibleIndex="4" ColumnSpan="1" />
-        </dx:GridViewDataTextColumn>
-        <dx:GridViewDataTextColumn FieldName="holder_name" Caption="Назва балансоутримувача" Visible="False">
-            <EditFormSettings Visible="True" VisibleIndex="5" ColumnSpan="1" />
-        </dx:GridViewDataTextColumn>
-        <dx:GridViewDataTextColumn FieldName="holder_street" Caption="Адреса балансоутримувача (вулиця)" Visible="False">
-            <EditFormSettings Visible="True" VisibleIndex="6" ColumnSpan="1" />
-        </dx:GridViewDataTextColumn>
-        <dx:GridViewDataTextColumn FieldName="holder_house" Caption="Адреса балансоутримувача (номер будинку)" Visible="False">
-            <EditFormSettings Visible="True" VisibleIndex="7" ColumnSpan="1" />
         </dx:GridViewDataTextColumn>
         <dx:GridViewDataTextColumn FieldName="area" Caption="Площа приміщення, що використовується, кв.м" Visible="True">
             <EditFormSettings Visible="True" VisibleIndex="8" ColumnSpan="1" />
@@ -188,9 +191,6 @@
         <dx:GridViewDataTextColumn FieldName="agreement_date" Caption="Дата укладання договору" Visible="False">
             <EditFormSettings Visible="True" VisibleIndex="10" ColumnSpan="1" />
         </dx:GridViewDataTextColumn>
-        <dx:GridViewDataMemoColumn FieldName="property_use" Caption="Використання майна (цільове призначення / фактичне)" Visible="False">
-            <EditFormSettings Visible="True" VisibleIndex="11" ColumnSpan="1" />
-        </dx:GridViewDataMemoColumn>
         <dx:GridViewDataComboBoxColumn FieldName="condition" Caption="Технічний стан об’єкта оренди" Visible="False">
             <EditFormSettings Visible="True" VisibleIndex="12" ColumnSpan="1" />
             <PropertiesComboBox ValueType="System.String"><Items>

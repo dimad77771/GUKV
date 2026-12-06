@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data.SqlClient;
+using System.Globalization;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using DevExpress.Web;
@@ -18,7 +19,21 @@ public partial class RentInspections : UserControl
         actions.ShowNewButton = actions.ShowEditButton = actions.ShowDeleteButton = CanEdit;
         actions.ShowNewButtonInHeader = CanEdit;
         Grid.JSProperties["cpActUrl"] = "OrgRentAgreement.aspx?rid=" + ReportId + "&aid=" + AgreementId + "&inspectionAct=";
+        Grid.JSProperties["cpFilesUrl"] = ResolveUrl("~/Reports1NF/RentInspectionFiles.aspx")
+            + "?rid=" + ReportId + "&aid=" + AgreementId + "&inspectionId=";
         base.OnPreRender(e);
+    }
+
+    protected void BindInspectionFilesButton(object sender, EventArgs e)
+    {
+        var button = (ASPxButton)sender;
+        var container = (GridViewBaseRowTemplateContainer)button.NamingContainer;
+        button.Visible = !Grid.IsNewRowEditing && container.KeyValue is int;
+        if (button.Visible)
+        {
+            string id = ((int)container.KeyValue).ToString(CultureInfo.InvariantCulture);
+            button.ClientSideEvents.Click = "function(s, e) { openRentInspectionFiles(" + id + "); }";
+        }
     }
 
     protected void InitInspection(object sender, ASPxDataInitNewRowEventArgs e)
@@ -69,5 +84,11 @@ public partial class RentInspections : UserControl
             command.Parameters["@rent_arrears_total"].Value = DBNull.Value;
 
         AddScope(command);
+    }
+
+    protected void InspectionDeleted(object sender, SqlDataSourceStatusEventArgs e)
+    {
+        if (e.Exception == null && e.AffectedRows > 0)
+            ExtDataEntry.Models.RentInspectionAttachments.DeleteFiles((int)e.Command.Parameters["@id"].Value);
     }
 }

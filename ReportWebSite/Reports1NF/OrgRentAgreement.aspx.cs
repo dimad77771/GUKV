@@ -346,8 +346,7 @@ public partial class Reports1NF_OrgRentAgreement : System.Web.UI.Page
 		IsReadOnlyForm = !(reportBelongsToUser && userIsReportSubmitter);
 		InspectionList.ReportId = ReportID;
 		InspectionList.AgreementId = RentAgreementID;
-		InspectionList.CanEdit = Roles.IsUserInRole(Utils.AdministratorRole)
-			|| Roles.IsUserInRole(Utils.RentInspectionsRole);
+		InspectionList.CanEdit = RentInspectionAttachments.CanEdit;
 		InspectionList.FillDefaults = FillInspectionDefaults;
 
 		// Enable or disable 'special payments' field
@@ -417,15 +416,6 @@ public partial class Reports1NF_OrgRentAgreement : System.Web.UI.Page
 
         DataTable notes = NotesDataSource;
         e.NewValues["area"] = notes.Compute("SUM(rent_square)", "");
-
-        var rentalRates = (DataView)SqlDataSourceDictRentalRate.Select(DataSourceSelectArguments.Empty);
-        var intendedUses = from note in notes.Rows.Cast<DataRow>()
-                           join rate in rentalRates.Cast<DataRowView>() on note["payment_type_id"] equals rate["id"]
-                           let name = Convert.ToString(rate["full_name"]).Trim()
-                           where name.Length > 0
-                           select name;
-        var comparer = StringComparer.Create(CultureInfo.GetCultureInfo("uk-UA"), true);
-        e.NewValues["property_use"] = string.Join("; ", intendedUses.Distinct(comparer).OrderBy(name => name, comparer));
     }
 
     protected bool IsReadOnlyForm { get; set; }
