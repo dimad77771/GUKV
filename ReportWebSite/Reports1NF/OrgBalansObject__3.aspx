@@ -1958,7 +1958,7 @@ WHERE id = @id"
                     <asp:FormView runat="server" BorderStyle="None" ID="AddressForm" DataSourceID="SqlDataSourceBuilding" EnableViewState="False">
                         <ItemTemplate>
 
-                            <dx:ASPxRoundPanel ID="PanelAddress" runat="server" HeaderText="Адреса будинку">
+                            <dx:ASPxRoundPanel ID="PanelAddress" runat="server" HeaderText="Місцезнаходження об’єкта">
 								<ContentPaddings PaddingTop="4px" PaddingLeft="4px" PaddingRight="4px" PaddingBottom="4px" />
 
 								<PanelCollection>
@@ -2884,7 +2884,7 @@ WHERE id = @id"
 
                             <p class="SpacingPara"/>
 
-                            <dx:ASPxRoundPanel ID="PanelObjPurpose" runat="server" HeaderText="Призначення та примітки">
+                            <dx:ASPxRoundPanel ID="PanelObjPurpose" runat="server" ClientVisible="False" HeaderText="Призначення та примітки">
                                 <ContentPaddings PaddingTop="4px" PaddingLeft="4px" PaddingRight="4px" PaddingBottom="4px" />
                                 <PanelCollection>
                                     <dx:PanelContent ID="PanelContent7" runat="server">
@@ -2934,7 +2934,7 @@ WHERE id = @id"
 
                             <p class="SpacingPara"/>
 
-                            <dx:ASPxCallbackPanel ID="CPDecisions" ClientInstanceName="CPDecisions" runat="server" OnCallback="CPDecisions_Callback">
+                            <dx:ASPxCallbackPanel ID="CPDecisions" ClientInstanceName="CPDecisions" runat="server" ClientVisible="False" OnCallback="CPDecisions_Callback">
                                 <PanelCollection>
                                     <dx:panelcontent ID="Panelcontent2" runat="server">
                                         <dx:ASPxRoundPanel ID="PanelVlasnpotreb" runat="server" HeaderText="Для власних потреб">
@@ -3031,18 +3031,6 @@ WHERE id = @id"
                                     </dx:panelcontent>
                                 </PanelCollection>
                             </dx:ASPxCallbackPanel>
-
-                            <p class="SpacingPara"/>
-
-                            <table border="0" cellspacing="0" cellpadding="0">
-                                <tr>
-                                    <td>
-                                        <dx:ASPxButton ID="ButtonAddDecision" runat="server" Text="Додати запис для власних потреб" AutoPostBack="false">
-                                            <ClientSideEvents Click="function (s,e) { CPDecisions.PerformCallback('add:');  }" />
-                                        </dx:ASPxButton>
-                                    </td>
-                                </tr>
-                            </table>
 
                         </ItemTemplate>
                     </asp:FormView>

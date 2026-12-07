@@ -2268,13 +2268,10 @@ WHERE id = @id"
                                                 <td>
                                                     <select id="demoRealEstateType" style="width: 270px;">
                                                         <option value="">Оберіть тип для обговорення</option>
-                                                        <option>Земельна ділянка</option>
                                                         <option>Будівля</option>
                                                         <option>Будинок</option>
                                                         <option>Споруда</option>
                                                         <option>Приміщення</option>
-                                                        <option>Об’єкт незавершеного будівництва</option>
-                                                        <option>Комплекс / складений об’єкт</option>
                                                     </select>
                                                 </td>
                                             </tr>
