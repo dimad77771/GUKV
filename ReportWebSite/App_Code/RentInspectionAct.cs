@@ -99,7 +99,7 @@ public static class RentInspectionAct
         }
     }
 
-    private static string FormatBuildingAddress(string street, string number, string letters, string block)
+    internal static string FormatBuildingAddress(string street, string number, string letters, string block)
     {
         string house = string.Join(" ", new[] { number.Trim(), letters.Trim() }.Where(part => part.Length > 0));
         block = block.Trim();

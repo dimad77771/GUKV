@@ -945,8 +945,9 @@ FROM reports1nf_arenda ar
         </td>
 
         <td>
+            <dx:ASPxButton ID="ButtonDocumentaryControl" runat="server" Text="Документальний контроль"
+                CausesValidation="False" AutoPostBack="True" OnClick="ButtonDocumentaryControl_Click" />
         </td>
-
         <td width = "500" align ="right">
             <dx:ASPxCheckBox ID="CheckBoxRentedObjectsDPZ" runat="server" Checked='False' Text="Видалені"
                 Width="100px" ClientInstanceName="CheckBoxRentedObjectsDPZ" >

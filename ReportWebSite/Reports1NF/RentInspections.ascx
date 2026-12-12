@@ -1,5 +1,7 @@
 ﻿<%@ Control Language="C#" CodeFile="RentInspections.ascx.cs" Inherits="RentInspections" %>
 <%@ Register Assembly="DevExpress.Web.v20.1" Namespace="DevExpress.Web" TagPrefix="dx" %>
+<asp:SqlDataSource ID="RentPeriods" runat="server" ConnectionString="<%$ ConnectionStrings:GUKVConnectionString %>"
+    SelectCommand="SELECT id, name FROM dbo.dict_rent_period ORDER BY id DESC" />
 <asp:SqlDataSource ID="Representatives" runat="server" ConnectionString="<%$ ConnectionStrings:GUKVConnectionString %>"
     SelectCommand="SELECT DISTINCT name FROM dbo.dict_lessor_representatives WHERE name IS NOT NULL ORDER BY name" />
 <asp:SqlDataSource ID="BalanceHolderRepresentatives" runat="server" ConnectionString="<%$ ConnectionStrings:GUKVConnectionString %>"
@@ -8,9 +10,12 @@
     OnSelecting="SelectInspection" OnInserting="WriteInspection" OnUpdating="WriteInspection" OnDeleting="WriteInspection" OnDeleted="InspectionDeleted"
     SelectCommand="SELECT * FROM dbo.reports1nf_arenda_inspections WHERE report_id=@rid AND arenda_id=@aid ORDER BY act_date DESC, id DESC"
     InsertCommand="INSERT INTO dbo.reports1nf_arenda_inspections
-        (report_id, arenda_id, order_num, order_date, lessor_rep, holder_rep, tenant_rep, area, agreement_num, agreement_date, condition, sublease, area_matches, rent_payment, insurance, accessibility, other_info, documents, violations, warning, rent_arrears_total, recorded_by, receipt, sent_date, sent_address, sender, act_num, act_date)
-        VALUES (@rid, @aid, @order_num, @order_date, @lessor_rep, @holder_rep, @tenant_rep, @area, @agreement_num, @agreement_date, @condition, @sublease, @area_matches, @rent_payment, @insurance, @accessibility, @other_info, @documents, @violations, @warning, @rent_arrears_total, @recorded_by, @receipt, @sent_date, @sent_address, @sender, @act_num, @act_date)"
+        (report_id, arenda_id, rent_period_id, order_num, order_date, lessor_rep, holder_rep, tenant_rep, area, agreement_num, agreement_date, condition, sublease, area_matches, rent_payment, insurance, accessibility, other_info, documents, violations, warning, rent_arrears_total, recorded_by, receipt, sent_date, sent_address, sender, act_num, act_date,
+         violation_description, measures_taken, violation_resolution)
+        VALUES (@rid, @aid, @rent_period_id, @order_num, @order_date, @lessor_rep, @holder_rep, @tenant_rep, @area, @agreement_num, @agreement_date, @condition, @sublease, @area_matches, @rent_payment, @insurance, @accessibility, @other_info, @documents, @violations, @warning, @rent_arrears_total, @recorded_by, @receipt, @sent_date, @sent_address, @sender, @act_num, @act_date,
+                @violation_description, @measures_taken, @violation_resolution)"
     UpdateCommand="UPDATE dbo.reports1nf_arenda_inspections SET
+        rent_period_id=@rent_period_id,
         order_num=@order_num,
         order_date=@order_date,
         lessor_rep=@lessor_rep,
@@ -36,10 +41,14 @@
         sent_address=@sent_address,
         sender=@sender,
         act_num=@act_num,
-        act_date=@act_date
+        act_date=@act_date,
+        violation_description=@violation_description,
+        measures_taken=@measures_taken,
+        violation_resolution=@violation_resolution
         WHERE id=@id AND report_id=@rid AND arenda_id=@aid"
     DeleteCommand="DELETE FROM dbo.reports1nf_arenda_inspections WHERE id=@id AND report_id=@rid AND arenda_id=@aid">
     <InsertParameters>
+        <asp:Parameter Name="rent_period_id" Type="Int32" />
         <asp:Parameter Name="order_num" DbType="AnsiString" />
         <asp:Parameter Name="order_date" DbType="Date" />
         <asp:Parameter Name="lessor_rep" DbType="AnsiString" />
@@ -66,9 +75,13 @@
         <asp:Parameter Name="sender" DbType="AnsiString" />
         <asp:Parameter Name="act_num" DbType="AnsiString" />
         <asp:Parameter Name="act_date" DbType="Date" />
+        <asp:Parameter Name="violation_description" DbType="String" />
+        <asp:Parameter Name="measures_taken" DbType="String" />
+        <asp:Parameter Name="violation_resolution" DbType="String" />
     </InsertParameters>
     <UpdateParameters>
         <asp:Parameter Name="id" Type="Int32" />
+        <asp:Parameter Name="rent_period_id" Type="Int32" />
         <asp:Parameter Name="order_num" DbType="AnsiString" />
         <asp:Parameter Name="order_date" DbType="Date" />
         <asp:Parameter Name="lessor_rep" DbType="AnsiString" />
@@ -95,6 +108,9 @@
         <asp:Parameter Name="sender" DbType="AnsiString" />
         <asp:Parameter Name="act_num" DbType="AnsiString" />
         <asp:Parameter Name="act_date" DbType="Date" />
+        <asp:Parameter Name="violation_description" DbType="String" />
+        <asp:Parameter Name="measures_taken" DbType="String" />
+        <asp:Parameter Name="violation_resolution" DbType="String" />
     </UpdateParameters>
     <DeleteParameters>
         <asp:Parameter Name="id" Type="Int32" />
@@ -157,6 +173,14 @@
                 </dx:GridViewCommandColumnCustomButton>
             </CustomButtons>
         </dx:GridViewCommandColumn>
+        <dx:GridViewDataComboBoxColumn FieldName="rent_period_id" Caption="Звітний Період" Width="140px">
+            <EditFormSettings Visible="True" VisibleIndex="101" ColumnSpan="1" />
+            <PropertiesComboBox DataSourceID="RentPeriods" ValueField="id" TextField="name" ValueType="System.Int32" DropDownStyle="DropDownList">
+                <ValidationSettings>
+                    <RequiredField IsRequired="True" ErrorText="Оберіть звітний період" />
+                </ValidationSettings>
+            </PropertiesComboBox>
+        </dx:GridViewDataComboBoxColumn>
         <dx:GridViewDataTextColumn Name="InspectionFilesEditor" Caption="Файли перевірки" Visible="False" ReadOnly="True">
             <EditFormSettings Visible="True" VisibleIndex="100" ColumnSpan="1" />
             <EditItemTemplate>
@@ -280,5 +304,17 @@
             <EditFormSettings Visible="True" VisibleIndex="29" ColumnSpan="1" />
             <PropertiesDateEdit DisplayFormatString="dd.MM.yyyy" EditFormat="Custom" EditFormatString="dd.MM.yyyy" />
         </dx:GridViewDataDateColumn>
+        <dx:GridViewDataMemoColumn FieldName="violation_description" Caption="Короткий опис порушення" Visible="False">
+            <EditFormSettings Visible="True" VisibleIndex="30" ColumnSpan="2" />
+            <PropertiesMemoEdit Rows="3" />
+        </dx:GridViewDataMemoColumn>
+        <dx:GridViewDataMemoColumn FieldName="measures_taken" Caption="Вжиті заходи та дата" Visible="False">
+            <EditFormSettings Visible="True" VisibleIndex="31" ColumnSpan="2" />
+            <PropertiesMemoEdit Rows="3" NullText="Лист, короткий зміст та запропонований час на усунення" />
+        </dx:GridViewDataMemoColumn>
+        <dx:GridViewDataMemoColumn FieldName="violation_resolution" Caption="Строк / результат усунення порушення" Visible="False">
+            <EditFormSettings Visible="True" VisibleIndex="32" ColumnSpan="2" />
+            <PropertiesMemoEdit Rows="3" />
+        </dx:GridViewDataMemoColumn>
     </Columns>
 </dx:ASPxGridView>

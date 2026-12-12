@@ -310,9 +310,9 @@
 <mini:ProfiledSqlDataSource ID="SqlDataSourcePrivatisat" runat="server"
     ConnectionString="<%$ ConnectionStrings:GUKVConnectionString %>" 
     SelectCommand="
-SELECT 
-*
-FROM [valsndogovor] A
+SELECT id, nomer_zapis, priyom_date, nazva_vlasn, street, house_number,
+       plosha, result, modify_date2, modified_by2
+FROM [valsndogovor]
 order by id"
     OnSelecting="SqlDataSourcePrivatisat_Selecting"
 
@@ -323,7 +323,8 @@ SET
     [nomer_zapis] = @nomer_zapis
     ,[priyom_date] = @priyom_date
     ,[nazva_vlasn] = @nazva_vlasn
-    ,[address] = @address
+    ,[street] = @street
+    ,[house_number] = @house_number
     ,[plosha] = @plosha
     ,[result] = @result
     ,[modify_date2] = @modify_date2
@@ -335,7 +336,8 @@ WHERE id = @id"
     ([nomer_zapis]
     ,[priyom_date]
     ,[nazva_vlasn]
-    ,[address]
+    ,[street]
+    ,[house_number]
     ,[plosha]
     ,[result]
     ,[modify_date2]
@@ -345,7 +347,8 @@ WHERE id = @id"
     (@nomer_zapis
     ,@priyom_date
     ,@nazva_vlasn
-    ,@address
+    ,@street
+    ,@house_number
     ,@plosha
     ,@result
     ,@modify_date2
@@ -594,7 +597,9 @@ SELECT SCOPE_IDENTITY()"
         <dx:GridViewDataSpinEditColumn FieldName="plosha" Caption="Площа" Width="100px" >
         </dx:GridViewDataSpinEditColumn>
 
-        <dx:GridViewDataTextColumn FieldName="address" Caption="Адреса об'єкта" Width="400px" >
+        <dx:GridViewDataTextColumn FieldName="street" Caption="Вулиця" Width="260px">
+        </dx:GridViewDataTextColumn>
+        <dx:GridViewDataTextColumn FieldName="house_number" Caption="Номер будинку" Width="140px">
         </dx:GridViewDataTextColumn>
 
         <dx:GridViewDataTextColumn FieldName="result" Caption="Результат розгляду питання щодо оформлення права власності" Width="650px" >
@@ -634,7 +639,7 @@ SELECT SCOPE_IDENTITY()"
         ShowFooter="false"
         VerticalScrollBarMode="Auto"
         VerticalScrollBarStyle="Standard" />
-    <SettingsCookies CookiesID="GUKV.Reports1NF.valsndogovor" Version="A2_006" Enabled="True" />
+    <SettingsCookies CookiesID="GUKV.Reports1NF.valsndogovor" Version="A2_007" Enabled="True" />
     <Styles Header-Wrap="True" >
         <Header Wrap="True"></Header>
     </Styles>

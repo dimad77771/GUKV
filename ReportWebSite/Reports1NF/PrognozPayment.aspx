@@ -638,35 +638,12 @@ order by case when exists (select 1 from reports1nf_org_info_new_contribution_ra
 
 	"
 		OnSelecting="SqlDataSourceReports_Selecting"
-		DeleteCommand="DELETE FROM [valsndogovor] WHERE id = @id"
 		UpdateCommand="
 	DELETE from [reports1nf_org_info_new_contribution_rate] WHERE report_id = @report_id;
 	IF @new_contribution_rate IS NOT NULL
 		INSERT INTO [reports1nf_org_info_new_contribution_rate] VALUES(@report_id, @new_contribution_rate);
 	"
-		OnUpdating="SqlDataSourcePrivatisat_Updating"
-		InsertCommand="INSERT INTO [valsndogovor]
-    ([nomer_zapis]
-    ,[priyom_date]
-    ,[nazva_vlasn]
-    ,[address]
-    ,[plosha]
-    ,[result]
-    ,[modify_date2]
-    ,[modified_by2]
-    ) 
-    VALUES
-    (@nomer_zapis
-    ,@priyom_date
-    ,@nazva_vlasn
-    ,@address
-    ,@plosha
-    ,@result
-    ,@modify_date2
-    ,@modified_by2
-    );
-SELECT SCOPE_IDENTITY()"
-		OnInserting="SqlDataSourcePrivatisat_Inserting">
+		OnUpdating="SqlDataSourcePrivatisat_Updating">
 		<SelectParameters>
 			<asp:Parameter DbType="Int32" DefaultValue="0" Name="p_rda_district_id" />
 			<asp:Parameter DbType="Int32" DefaultValue="0" Name="period_year" />

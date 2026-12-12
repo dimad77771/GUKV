@@ -696,6 +696,11 @@ public partial class Reports1NF_OrgArendaList : System.Web.UI.Page
 		return (str.Length <= maxLength) ? str : str.Substring(0, maxLength);
 	}
 
+	protected void ButtonDocumentaryControl_Click(object sender, EventArgs e)
+	{
+		RentDocumentaryControl.Download(Context, ReportID);
+	}
+
 	protected void ASPxButton_ArendaObjects_ExportXLS_Click(object sender, EventArgs e)
 	{
 		this.ExportGridToXLS(ASPxGridViewExporterArendaObjects, PrimaryGridView, "", ViewState["PrimaryGridView.DataSourceID"] as string);

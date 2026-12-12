@@ -324,38 +324,11 @@ FROM [dict_rental_rate] A
 ORDER BY case when new_rental_rate is not null then 1 else 2 end, case when full_name like '2023 %' then 2 else 1 end, short_name"
     OnSelecting="SqlDataSourcePrivatisat_Selecting"
 
-DeleteCommand="DELETE FROM [valsndogovor] WHERE id = @id" 
-
 UpdateCommand="UPDATE [dict_rental_rate]
 SET
     [new_rental_rate] = @new_rental_rate
 WHERE id = @id" 
-	onupdating="SqlDataSourcePrivatisat_Updating"
-
-    InsertCommand="INSERT INTO [valsndogovor]
-    ([nomer_zapis]
-    ,[priyom_date]
-    ,[nazva_vlasn]
-    ,[address]
-    ,[plosha]
-    ,[result]
-    ,[modify_date2]
-    ,[modified_by2]
-    ) 
-    VALUES
-    (@nomer_zapis
-    ,@priyom_date
-    ,@nazva_vlasn
-    ,@address
-    ,@plosha
-    ,@result
-    ,@modify_date2
-    ,@modified_by2
-    );
-SELECT SCOPE_IDENTITY()" 
-    oninserting="SqlDataSourcePrivatisat_Inserting" 
-
-	>
+	onupdating="SqlDataSourcePrivatisat_Updating">
     <SelectParameters>
 		<asp:Parameter DbType="String" DefaultValue="" Name="baseurl" />
     </SelectParameters>

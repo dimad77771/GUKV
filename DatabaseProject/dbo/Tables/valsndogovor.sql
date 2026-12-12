@@ -4,6 +4,8 @@
     [priyom_date]  DATETIME        NULL,
     [nazva_vlasn]  VARCHAR (4000)  NULL,
     [address]      VARCHAR (4000)  NULL,
+    [street]       VARCHAR (4000)  NULL,
+    [house_number] VARCHAR (4000)  NULL,
     [plosha]       DECIMAL (18, 2) NULL,
     [result]       VARCHAR (4000)  NULL,
     [modify_date2] DATETIME        NULL,

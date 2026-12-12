@@ -393,6 +393,7 @@ public partial class Reports1NF_OrgRentAgreement : System.Web.UI.Page
 
 	private void FillInspectionDefaults(ASPxDataInitNewRowEventArgs e)
     {
+        e.NewValues["rent_period_id"] = ActiveRentPeriodID;
         var number = (ASPxTextBox)Utils.FindControlRecursive(OrganizationsForm, "EditAgreementNum");
         var date = (ASPxDateEdit)Utils.FindControlRecursive(OrganizationsForm, "EditAgreementDate");
         e.NewValues["agreement_num"] = number.Text;
