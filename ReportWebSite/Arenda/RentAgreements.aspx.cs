@@ -353,6 +353,7 @@ public partial class Arenda_RentAgreements : System.Web.UI.Page, CachingPageIdSu
         if (e.MenuType == GridViewContextMenuType.Rows)
         {
             e.Items.Add("Повідомлення", "Report_5");
+            e.Items.Add("Копіювати", "CopySelectedText").BeginGroup = true;
         }
     }
 

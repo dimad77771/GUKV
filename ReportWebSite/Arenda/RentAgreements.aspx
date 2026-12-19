@@ -79,7 +79,67 @@
 		PrimaryGridView.PerformCallback(AddWndHeightToCallbackParam("bind:"));
     }
 
+    var selectedRentGridText = "";
+
+    function OnRentGridContextMenu(s, e) {
+        selectedRentGridText = "";
+        if (!e.menu) {
+            e.showBrowserMenu = true;
+            return;
+        }
+
+        var copyItem = e.menu.GetItemByName("CopySelectedText");
+        if (!copyItem) {
+            return;
+        }
+
+        if (e.objectType === "row") {
+            var selection = window.getSelection();
+            var grid = s.GetMainElement();
+            if (selection && !selection.isCollapsed &&
+                grid.contains(selection.anchorNode) && grid.contains(selection.focusNode)) {
+                selectedRentGridText = selection.toString();
+            }
+        }
+        copyItem.SetEnabled(selectedRentGridText !== "");
+    }
+
+    function CopyRentGridText(text) {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).catch(function () {
+                alert("Не вдалося скопіювати текст у буфер обміну.");
+            });
+            return;
+        }
+
+        var field = document.createElement("textarea");
+        field.value = text;
+        field.readOnly = true;
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        try {
+            if (document.execCommand("copy")) {
+                return;
+            }
+        } catch (error) {
+            // The browser can reject the legacy clipboard command.
+        } finally {
+            document.body.removeChild(field);
+        }
+        alert("Не вдалося скопіювати текст у буфер обміну.");
+    }
+
 	function OnContextMenuItemClick(s, e) {
+        if (e.item.name === "CopySelectedText") {
+            e.handled = true;
+            if (selectedRentGridText !== "") {
+                CopyRentGridText(selectedRentGridText);
+            }
+            return;
+        }
+
         if (e.item.name === "Report_5") {
             //s.GetRowValues(e.elementIndex, "arenda_id;insurance_end", BuildReport5);
             //return;
@@ -784,7 +844,7 @@ WHERE id = @arenda_id"
         <Header Wrap="True"></Header>
     </Styles>
 
-    <ClientSideEvents Init="GridViewArendaObjectsInit" EndCallback="GridViewArendaObjectsEndCallback" ContextMenuItemClick="OnContextMenuItemClick" />
+    <ClientSideEvents Init="GridViewArendaObjectsInit" EndCallback="GridViewArendaObjectsEndCallback" ContextMenu="OnRentGridContextMenu" ContextMenuItemClick="OnContextMenuItemClick" />
 </dx:ASPxGridView>
 
 </center>
